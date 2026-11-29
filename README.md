@@ -55,14 +55,13 @@ Without `just`: `terraform -chdir=terraform init && terraform -chdir=terraform p
 
 ## Update
 
-`just sync v3.0.0` copies the reference files from a provider release tag (3.0.0 or later: earlier
-releases name the types `vulnetix_*`). Run it after a provider release that changes a kind, then
+`just sync v0.0.1` copies the reference files from a `vulnesis/resolve` release tag (0.0.1 or later). Run it after a provider release that changes a kind, then
 `just check`.
 
 ## Upgrading from vulnetix/resolve
 
-From 3.0.0 the provider is `vulnesis/resolve` and every type is `vulnesis_<kind>` instead of
-`vulnetix_<kind>`. A configuration written for `vulnetix/resolve` 2.x or earlier keeps its state
+The provider is `vulnesis/resolve` (from 0.0.1), and every type is `vulnesis_<kind>` instead of
+`vulnetix_<kind>`. `vulnetix/resolve` 1.x is retired. A configuration written for it keeps its state
 with a `moved` block per resource, which needs Terraform 1.8+ or OpenTofu 1.9+ and recreates
 nothing:
 
