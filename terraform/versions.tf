@@ -3,9 +3,9 @@ terraform {
   required_version = ">= 1.11.0"
 
   required_providers {
-    vulnetix = {
-      source  = "vulnetix/resolve"
-      version = "~> 1.4"
+    vulnesis = {
+      source  = "vulnesis/resolve"
+      version = "~> 0.0"
     }
   }
 }
