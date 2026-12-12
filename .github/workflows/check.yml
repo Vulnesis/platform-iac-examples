@@ -22,6 +22,47 @@ jobs:
           terraform_wrapper: false
       - name: Format
         run: terraform -chdir=terraform fmt -check
+      # registry.terraform.io does not serve vulnesis/resolve yet (publishing
+      # is blocked upstream), so `terraform init` installs it from the signed
+      # GitHub release through a filesystem mirror. The signature is checked
+      # against the key the registry already publishes for vulnetix/resolve
+      # (.github/terraform-provider-resolve.asc, pinned by fingerprint), then
+      # the zip against the signed SHA256SUMS. Remove this step and the key
+      # file once the registry serves the provider.
+      - name: Install the resolve provider from its GitHub release
+        env:
+          RESOLVE_VERSION: "0.1.0"
+          RESOLVE_KEY_FPR: 9BC243B2CE39D50B4ACEFA84BE9293952EA5128B
+        run: |
+          set -euo pipefail
+          base="https://github.com/Vulnesis/terraform-provider-resolve/releases/download/v${RESOLVE_VERSION}"
+          name="terraform-provider-resolve_${RESOLVE_VERSION}"
+          dl="$RUNNER_TEMP/resolve-release"
+          mirror="$RUNNER_TEMP/terraform-mirror"
+          mkdir -p "$dl" "$mirror/registry.terraform.io/vulnesis/resolve"
+          for f in "${name}_SHA256SUMS" "${name}_SHA256SUMS.sig" "${name}_linux_amd64.zip"; do
+            curl -fsSL --retry 5 --retry-all-errors --retry-delay 5 -o "$dl/$f" "$base/$f"
+          done
+          export GNUPGHOME="$RUNNER_TEMP/gnupg"
+          mkdir -p -m 700 "$GNUPGHOME"
+          gpg --batch --quiet --import .github/terraform-provider-resolve.asc
+          status=$(gpg --batch --status-fd 1 --verify "$dl/${name}_SHA256SUMS.sig" "$dl/${name}_SHA256SUMS" 2>/dev/null)
+          grep -q "^\[GNUPG:\] VALIDSIG ${RESOLVE_KEY_FPR} " <<<"$status" || { echo "::error::${name}_SHA256SUMS is not signed by ${RESOLVE_KEY_FPR}"; exit 1; }
+          (cd "$dl" && grep "  ${name}_linux_amd64.zip\$" "${name}_SHA256SUMS" | sha256sum -c -)
+          # Packed mirror layout: HOSTNAME/NAMESPACE/TYPE/terraform-provider-TYPE_VERSION_TARGET.zip
+          mv "$dl/${name}_linux_amd64.zip" "$mirror/registry.terraform.io/vulnesis/resolve/"
+          cat >"$RUNNER_TEMP/terraformrc" <<EOF
+          provider_installation {
+            filesystem_mirror {
+              path    = "$mirror"
+              include = ["registry.terraform.io/vulnesis/resolve"]
+            }
+            direct {
+              exclude = ["registry.terraform.io/vulnesis/resolve"]
+            }
+          }
+          EOF
+          echo "TF_CLI_CONFIG_FILE=$RUNNER_TEMP/terraformrc" >>"$GITHUB_ENV"
       - name: Validate
         run: |
           terraform -chdir=terraform init -backend=false -input=false
