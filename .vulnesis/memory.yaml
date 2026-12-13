@@ -1,0 +1,30 @@
+version: "1"
+suppressions:
+  - uuid: 5a5966b9-a7b3-4d70-91a2-9d0ce554f3e1
+    rule_id: LICENSE:copyleft-in-production:github-actions:vulnesis/cli/sca/pip@v0.2.5
+    category: license
+    type: risk_accepted
+    reason: Vulnesis/cli is our own AGPL CLI, run as a CI action against this repo; it is not linked into or distributed with what this repo ships
+    repository_full_name: Vulnesis/platform-iac-examples
+    created_at: 1797129718
+    is_active: true
+    origin: cli
+  - uuid: 76cc97fc-92da-4b97-beab-5c716bc99fcd
+    rule_id: LICENSE:unknown-license:pypi:v1.4.2@
+    category: license
+    type: false_positive
+    reason: 'Not a package: PROVIDER_VERSION holds the resolve provider release the examples were copied from, misread as a pip requirements file'
+    repository_full_name: Vulnesis/platform-iac-examples
+    created_at: 1797129718
+    is_active: true
+    origin: cli
+  - uuid: 52bea383-dba5-43ca-a268-3a74bde8d5c7
+    rule_id: FUGUE-K8S-SA-02
+    category: sast
+    type: false_positive
+    reason: 'Not a Kubernetes ServiceAccount: this is a vulnetix.com/v1 Platform IaC ServiceAccount (a Vulnesis API identity), which has no automountServiceAccountToken field'
+    file_path: yaml/ServiceAccount.yaml
+    repository_full_name: Vulnesis/platform-iac-examples
+    created_at: 1797129719
+    is_active: true
+    origin: cli
