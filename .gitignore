@@ -2,3 +2,8 @@
 .terraform.lock.hcl
 *.tfstate*
 *.tfplan
+
+# Vulnesis scan output and credentials
+.vulnesis/*
+!.vulnesis/workflow.yaml
+!.vulnesis/memory.yaml
