@@ -1,7 +1,6 @@
 name: Check
 
-# Push to main only: this repository is public, so no pull_request trigger runs
-# a fork's code on the self-hosted runners.
+# Push to main only.
 on:
   push:
     branches: [main]
@@ -12,7 +11,7 @@ permissions:
 
 jobs:
   check:
-    runs-on: [self-hosted, Linux, X64, vulnesis-cf]
+    runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v7.0.1
