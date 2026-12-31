@@ -2,7 +2,7 @@ module github.com/vulnesis/platform-iac-examples
 
 go 1.25.0
 
-require github.com/vulnetix/config-schemas v1.23.0
+require github.com/vulnetix/config-schemas v1.24.0
 
 require (
 	github.com/santhosh-tekuri/jsonschema/v6 v6.0.3 // indirect
