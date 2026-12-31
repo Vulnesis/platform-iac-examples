@@ -4,7 +4,8 @@ terraform {
 
   required_providers {
     vulnesis = {
-      source  = "vulnesis/resolve"
+      # The full address, so that Terraform finds it too: its own registry has no release yet.
+      source  = "registry.opentofu.org/vulnesis/resolve"
       version = "~> 0.0"
     }
   }
